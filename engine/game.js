@@ -1,5 +1,5 @@
 /*
- * ZERO TOLERANCE // EUROPA-1 — engine/game.js
+ * EUROPA DARK // EUROPA-1 — engine/game.js
  * Simulation layer: player movement & weapons, enemy AI with flow-field
  * pathing, doors/keys, pickups, hazards, exit pads, mission stats.
  * The Game class knows nothing about the campaign, menus or level content.

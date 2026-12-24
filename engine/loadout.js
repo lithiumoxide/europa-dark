@@ -1,5 +1,5 @@
 /*
- * ZERO TOLERANCE // EUROPA-1 — engine/loadout.js
+ * EUROPA DARK // EUROPA-1 — engine/loadout.js
  * Engine-side gameplay rules: operatives, weapons, pickups and enemy archetypes.
  * Levels only refer to these by id (weapon/item/enemy "kind").
  */

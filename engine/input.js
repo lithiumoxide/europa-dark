@@ -1,5 +1,5 @@
 /*
- * ZERO TOLERANCE // EUROPA-1 — engine/input.js
+ * EUROPA DARK // EUROPA-1 — engine/input.js
  * Keyboard + pointer-lock mouse input. Keyboard walks/strafe/runs/interacts;
  * the mouse turns the view, aims (right button) and fires (left button).
  */

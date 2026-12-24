@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>ZERO TOLERANCE // EUROPA-1</title>
-  <meta name="description" content="Zero Tolerance: Europa-1 — a browser-native tactical FPS remake of the 1994 Genesis classic, with a data-driven level engine.">
+  <title>EUROPA DARK // EUROPA-1</title>
+  <meta name="description" content="Europa Dark — a browser-native tactical FPS set aboard the derelict flagship Europa-1. An unofficial remake of the 1994 Genesis classic, with a data-driven level engine.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23070c11'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23ffb347' stroke-width='4'/%3E%3Cpath d='M32 13v38M13 32h38' stroke='%2355e0d2' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ffb347'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -18,7 +18,7 @@
   <!-- ============================ GAMEPLAY ============================ -->
   <div id="game-shell">
     <div id="game-frame">
-      <canvas id="game-canvas" width="640" height="360" aria-label="Zero Tolerance game view"></canvas>
+      <canvas id="game-canvas" width="640" height="360" aria-label="Europa Dark game view"></canvas>
 
       <!-- HUD (pointer-events: none) -->
       <div id="hud" aria-hidden="true">
@@ -123,12 +123,12 @@
       <div class="title-main">
         <div class="title-copy">
           <div class="eyebrow kicker"><span class="tag">CLASSIFIED</span> EYES ONLY // OPERATION COLD ENTRY</div>
-          <h1 class="logo" aria-label="Zero Tolerance">
-            <span class="logo-zero">ZERO</span>
-            <span class="logo-tol">TOLERANCE</span>
+          <h1 class="logo" aria-label="Europa Dark">
+            <span class="logo-europa">EUROPA</span>
+            <span class="logo-dark">DARK</span>
           </h1>
-          <div class="logo-sub"><span>THE EUROPA-1 INCIDENT</span><i></i><span>TACTICAL REMAKE</span></div>
-          <p class="title-lede">The flagship is dark. Something came aboard forty minutes ago. Five specialists. One breached reactor. Zero margin for error.</p>
+          <div class="logo-sub"><span>THE EUROPA-1 INCIDENT</span><i></i><span>TACTICAL DESCENT</span></div>
+          <p class="title-lede">The flagship is dark. Something came aboard forty minutes ago. Five specialists. One breached reactor. No margin for error.</p>
 
           <nav class="menu-list" id="title-menu" aria-label="Main menu">
             <button class="menu-btn primary" id="btn-continue">
@@ -439,14 +439,14 @@
     <!-- VICTORY -->
     <section class="screen overlay-screen" id="screen-victory">
       <div class="victory-wrap">
-        <div class="eyebrow">OPERATION ZERO TOLERANCE // AFTER-ACTION REPORT</div>
+        <div class="eyebrow">OPERATION EUROPA DARK // AFTER-ACTION REPORT</div>
         <h2 class="victory-title">EUROPA-1 <em>SECURED</em></h2>
         <p class="victory-lede" id="victory-lede">The Warden is dead. Its brood burns with the nest. The reactor clock stopped with eleven minutes to spare.</p>
         <div class="victory-grid">
           <div class="panel victory-report">
             <div class="panel-label">FINAL TRANSMISSION // PDC COMMAND</div>
             <p>Europa-1's flight recorder is secure. The infected crew are at rest, the hull is holding, and the thing that called them here is gone. The Planet Defense Corps owes you a debt it can never publicly repay.</p>
-            <p>Your name will not appear in the record. Your squad's will. <b>Zero Tolerance. Zero survivors left behind enemy lines.</b></p>
+            <p>Your name will not appear in the record. Your squad's will. <b>Europa Dark. Nothing leaves Europa-1 alive.</b></p>
             <div class="victory-squad" id="victory-squad"></div>
           </div>
           <div class="victory-stats">
@@ -471,7 +471,7 @@
     <div class="modal-card">
       <header class="modal-head">
         <div>
-          <div class="eyebrow">FIELD MANUAL // ZT-1994 REBUILT</div>
+          <div class="eyebrow">FIELD MANUAL // EUROPA DARK</div>
           <h2 id="manual-title">HOW TO <em>SURVIVE</em></h2>
         </div>
         <button class="modal-close" data-close-manual aria-label="Close manual">✕</button>

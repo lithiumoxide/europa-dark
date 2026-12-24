@@ -1,5 +1,5 @@
 /*
- * ZERO TOLERANCE // EUROPA-1 — engine/core.js
+ * EUROPA DARK // EUROPA-1 — engine/core.js
  * Core namespace, shared constants, utilities and the data-driven level compiler.
  *
  * Nothing in this file knows about any specific level. Levels live in /levels

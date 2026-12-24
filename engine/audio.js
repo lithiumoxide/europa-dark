@@ -1,5 +1,5 @@
 /*
- * ZERO TOLERANCE // EUROPA-1 — engine/audio.js
+ * EUROPA DARK // EUROPA-1 — engine/audio.js
  * A tiny procedural WebAudio synth: every sound effect and music loop is
  * generated at runtime (no audio files). The AudioContext is created on the
  * first user gesture so browser autoplay rules are respected.

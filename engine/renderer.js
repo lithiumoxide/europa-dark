@@ -1,5 +1,5 @@
 /*
- * ZERO TOLERANCE // EUROPA-1 — engine/renderer.js
+ * EUROPA DARK // EUROPA-1 — engine/renderer.js
  * Software raycasting renderer on Canvas 2D:
  *   - per-pixel textured floor + ceiling casting
  *   - DDA textured walls with sliding doors

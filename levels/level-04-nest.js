@@ -9,7 +9,7 @@ ZT.Levels.register({
   id: 'wardens-nest',
   name: "The Warden's Nest",
   sector: 'EUROPA-1 // DECK 09 — COMMAND SPIRE',
-  codename: 'ZERO TOLERANCE',
+  codename: 'EUROPA DARK',
   threat: 5,
   parTime: 420,
   music: 'command',

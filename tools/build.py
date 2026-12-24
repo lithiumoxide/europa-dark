@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ZERO TOLERANCE // EUROPA-1 — single-file build.
+EUROPA DARK // EUROPA-1 — single-file build.
 
 Inlines css/style.css and every <script src="..."> referenced by index.html
 into one self-contained HTML file at dist/play.html. The modular source stays

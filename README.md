@@ -1,8 +1,9 @@
-# ZERO TOLERANCE // EUROPA-1
+# EUROPA DARK
 
-A browser-native tactical first-person shooter remake of the 1994 Sega Genesis game
-**Zero Tolerance** — rebuilt from scratch with a modernised look, modern mouse + keyboard
-controls, and a clean split between a reusable **game engine** and **plain-data levels**.
+**Europa Dark** is a browser-native tactical first-person shooter set aboard the derelict
+flagship *Europa-1* — a from-scratch remake and reimagining of the 1994 Sega Genesis game
+**Zero Tolerance**, built with a modernised look, modern mouse + keyboard controls, and a
+clean split between a reusable **game engine** and **plain-data levels**.
 
 Everything you see and hear is generated procedurally in code at load time: 64×64 wall/
 floor/ceiling textures, animated enemy sprites, weapon viewmodels, operative portraits,
@@ -82,7 +83,7 @@ to aim, click to fire).
 The project is deliberately split so that **new levels are data, never engine code**.
 
 ```
-zero-tolerance/
+europa-dark/
 ├── index.html                 App shell (HUD + menu screens markup) and script order
 ├── app.js                     Front-end shell: menus, roster, briefing, forge, HUD bindings, save data
 ├── css/style.css              All visual styling
@@ -301,8 +302,11 @@ writes `dist/play.html` (~450 KB). The modular source remains the source of trut
 
 ## Notes
 
-- Fan-made tribute; not affiliated with the original game's rights holders. All code, art
-  and audio in this project are original and generated procedurally at runtime.
+- Unofficial fan remake of the 1994 Sega Genesis game *Zero Tolerance*; not affiliated
+  with the original game's rights holders. All code, art and audio in this project are
+  original and generated procedurally at runtime.
+- Internal code keeps the short `ZT` namespace and the `zt_europa_save_v2` storage key
+  for continuity — these are not part of the game's title.
 - Desktop browsers only (keyboard + mouse). No network access or external dependencies.
 - Developer handle: `window.ZT.app` exposes the app context (`ZT.app.view`, `ZT.app.game`,
   `ZT.app.getSave()`), and `ZT.Levels` is the live level registry.

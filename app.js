@@ -1,5 +1,5 @@
 /*
- * ZERO TOLERANCE // EUROPA-1 — app.js
+ * EUROPA DARK // EUROPA-1 — app.js
  * The shell around the engine: title backdrop, campaign/roster state, briefing,
  * HUD updates, mission select, level forge, aftermath screens and persistence.
  * It talks to the engine only through ZT.Game, ZT.Levels, ZT.OPERATIVES, ...
@@ -1219,7 +1219,7 @@
     $('kia-portrait-wrap').style.borderColor = 'rgba(255,87,71,.55)';
     $('kia-callsign').textContent = op.callsign;
     $('kia-role').textContent = op.role + ' // ' + (campaign ? 'KILLED IN ACTION' : 'SIMULATION CASUALTY');
-    if (squadLost) $('kia-message').textContent = 'That was the last specialist on the roster. Zero Tolerance has no one left to send. Reset the campaign to rebuild the squad, or undo this casualty and try the mission again.';
+    if (squadLost) $('kia-message').textContent = 'That was the last specialist on the roster. Europa Command has no one left to send. Reset the campaign to rebuild the squad, or undo this casualty and try the mission again.';
     else if (campaign) $('kia-message').textContent = 'The squad has lost ' + op.callsign + '. Their slot on the roster is closed for the rest of this campaign. ' + (aliveOps.length ? aliveOps.length + ' specialist' + (aliveOps.length === 1 ? '' : 's') + ' remain' + (aliveOps.length === 1 ? 's' : '') + ' available.' : '');
     else $('kia-message').textContent = 'Sandbox deployment failed. No roster record was changed — redeploy this operative, or return to command and pick another level.';
     $('kia-stats').innerHTML = '<span>TIME <b>' + U.formatTime(r.time) + '</b></span><span>HOSTILES <b>' + r.kills + ' / ' + r.total + '</b></span><span>ACCURACY <b>' + Math.round(r.accuracy * 100) + '%</b></span><span>PICKUPS <b>' + r.pickups + '</b></span>';

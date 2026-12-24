@@ -1,5 +1,5 @@
 /*
- * ZERO TOLERANCE // EUROPA-1 — engine/textures.js
+ * EUROPA DARK // EUROPA-1 — engine/textures.js
  * All art in the game is generated procedurally at load time: no image files,
  * no network requests. Textures and sprites are authored on tiny pixel grids
  * with emissive masks, then baked into pre-shaded variants for the raycaster.
