@@ -300,6 +300,14 @@ python3 tools/build.py
 Reads `index.html`, inlines `css/style.css` and every engine/level/shell script, and
 writes `dist/play.html` (~450 KB). The modular source remains the source of truth.
 
+## Releases (GitHub Actions)
+
+Publishing a GitHub release runs `.github/workflows/release.yml`. The workflow checks out
+the release tag, rebuilds `dist/play.html`, bundles the whole project (engine, levels,
+shell, tools, README and the single-file build) into `europa-dark-<tag>.zip`, and attaches
+it to that release as a downloadable asset. The archive extracts to a top-level
+`europa-dark/` folder; `.git`, `.github` and existing zip files are left out.
+
 ## Notes
 
 - Unofficial fan remake of the 1994 Sega Genesis game *Zero Tolerance*; not affiliated

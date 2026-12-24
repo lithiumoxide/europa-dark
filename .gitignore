@@ -13,3 +13,6 @@ __pycache__/
 
 # Packaged archives (built from the source tree)
 *.zip
+
+# Local staging folder used when building a release bundle
+release/

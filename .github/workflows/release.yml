@@ -1,0 +1,53 @@
+name: Release Bundle
+
+# When a GitHub release is published, rebuild the single-file game, zip the
+# whole project and attach the archive to that release as a downloadable asset.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    name: Bundle and attach release zip
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release tag
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Rebuild single-file game
+        run: python3 tools/build.py
+
+      - name: Create release bundle
+        id: bundle
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          SAFE_TAG="$(printf '%s' "$TAG" | sed 's/[^A-Za-z0-9._-]/_/g')"
+          NAME="europa-dark-${SAFE_TAG}.zip"
+          STAGE="release/europa-dark"
+          rm -rf release
+          mkdir -p "$STAGE"
+          # Bundle everything in the repo except VCS metadata, CI config and archives.
+          tar --exclude='./.git' --exclude='./.github' --exclude='./release' --exclude='*.zip' -cf - . \
+            | tar -xf - -C "$STAGE"
+          (cd release && zip -r -q -X "$NAME" europa-dark)
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "path=release/$NAME" >> "$GITHUB_OUTPUT"
+          echo "Created release/$NAME ($(du -h "release/$NAME" | cut -f1))"
+          unzip -l "release/$NAME"
+
+      - name: Attach zip to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          ASSET_PATH: ${{ steps.bundle.outputs.path }}
+        run: gh release upload "$TAG" "$ASSET_PATH" --clobber
