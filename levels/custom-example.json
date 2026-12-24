@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "supply-depot",
+  "name": "Supply Depot (Example)",
+  "sector": "CUSTOM SECTOR // TEST BED",
+  "codename": "LEVEL FORGE SAMPLE",
+  "threat": 2,
+  "parTime": 150,
+  "music": "europa",
+  "briefing": [
+    "A compact example level showing everything a custom map needs: rooms, a keycard door, a hazard floor, enemy spawns, pickups and an exit pad.",
+    "Load this file on the LEVEL FORGE screen (or copy it as a starting point), edit the rows and lists, then load it again. No engine code needs to change."
+  ],
+  "environment": {
+    "floor": "floor_metal",
+    "ceiling": "ceil_metal",
+    "ambient": 0.84,
+    "fogColor": [8, 15, 24],
+    "fogDensity": 0.07,
+    "fogStrength": 0.6
+  },
+  "tiles": {
+    "#": "hull",
+    "=": "hull_light",
+    "-": "hull_dark",
+    "E": "emblem",
+    "T": "tech",
+    "^": "reactor",
+    "!": "hazard_wall",
+    "D": "door",
+    "R": "door_red",
+    "h": { "floor": "floor_hazard", "hazard": 8 },
+    "g": "grate",
+    "t": { "floor": "floor_lab", "ceiling": "ceil_lab" },
+    "X": "exit",
+    ".": "plain"
+  },
+  "rows": [
+    "#EEEEE######=====#",
+    "=.....=####=.....T",
+    "=.....=####=..tt.T",
+    "=.....D....D.....T",
+    "=.....=....=.....T",
+    "#======#..#=TT####",
+    "=======Thh#=======",
+    "=......T..!......=",
+    "=...g..D..R..XXX.=",
+    "=......T..T..XXX.=",
+    "=......T..T......=",
+    "=------####------="
+  ],
+  "start": { "x": 2.5, "y": 3.5, "angle": 0 },
+  "enemies": [
+    { "kind": "skitter", "x": 13.5, "y": 3.5 },
+    { "kind": "trooper", "x": 14.5, "y": 1.5 },
+    { "kind": "trooper", "x": 8.5, "y": 7.5 },
+    { "kind": "spitter", "x": 3.5, "y": 9.5 },
+    { "kind": "brute", "x": 15.5, "y": 10.5, "drop": "medkit" }
+  ],
+  "items": [
+    { "kind": "medkit", "x": 1.5, "y": 1.5 },
+    { "kind": "ammo_rifle", "x": 5.5, "y": 1.5 },
+    { "kind": "armor", "x": 9.5, "y": 5.5 },
+    { "kind": "weapon_shotgun", "x": 12.5, "y": 1.5 },
+    { "kind": "key_red", "x": 15.5, "y": 2.5 },
+    { "kind": "ammo_shells", "x": 16.5, "y": 3.5 },
+    { "kind": "medkit", "x": 5.5, "y": 9.5 },
+    { "kind": "ammo_cells", "x": 2.5, "y": 8.5 },
+    { "kind": "armor", "x": 1.5, "y": 10.5 },
+    { "kind": "medkit", "x": 11.5, "y": 7.5 },
+    { "kind": "armor", "x": 16.5, "y": 7.5 }
+  ]
+}

@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>ZERO TOLERANCE // EUROPA-1</title>
+  <meta name="description" content="Zero Tolerance: Europa-1 — a browser-native tactical FPS remake of the 1994 Genesis classic, with a data-driven level engine.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23070c11'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23ffb347' stroke-width='4'/%3E%3Cpath d='M32 13v38M13 32h38' stroke='%2355e0d2' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ffb347'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app" data-view="title">
+  <!-- animated space backdrop for menus -->
+  <canvas id="title-bg" aria-hidden="true"></canvas>
+  <div id="menu-scrim" aria-hidden="true"></div>
+
+  <!-- ============================ GAMEPLAY ============================ -->
+  <div id="game-shell">
+    <div id="game-frame">
+      <canvas id="game-canvas" width="640" height="360" aria-label="Zero Tolerance game view"></canvas>
+
+      <!-- HUD (pointer-events: none) -->
+      <div id="hud" aria-hidden="true">
+        <div class="hud-corner tl"></div>
+        <div class="hud-corner tr"></div>
+        <div class="hud-corner bl"></div>
+        <div class="hud-corner br"></div>
+
+        <div class="hud-topleft">
+          <div class="hud-sector"><span id="hud-sector">EUROPA-1 // DECK 01</span></div>
+          <div class="hud-mission" id="hud-mission">BREACH POINT</div>
+          <div class="hud-objective"><i class="pulse-dot"></i><span id="hud-objective-text">HOSTILES REMAINING 00</span></div>
+          <div class="hud-keys" id="hud-keys"></div>
+        </div>
+
+        <div class="hud-compass">
+          <div class="compass-window"><div id="compass-strip"></div></div>
+          <i class="compass-mark"></i>
+        </div>
+
+        <div class="hud-topright">
+          <div class="minimap-frame">
+            <div class="minimap-head"><span>AREA SCAN</span><span id="hud-map-deck">DECK 01</span></div>
+            <canvas id="minimap" width="360" height="360"></canvas>
+            <div class="minimap-foot"><span class="mm-dot me"></span>YOU <span class="mm-dot hostile"></span>HOSTILE <span class="mm-dot exit"></span>LIFT</div>
+          </div>
+        </div>
+
+        <div class="hud-boss" id="hud-boss">
+          <div class="boss-head"><span class="boss-tag">PRIMARY THREAT</span><span id="boss-name">THE WARDEN</span></div>
+          <div class="boss-bar"><div id="boss-fill"></div></div>
+        </div>
+
+        <div class="hud-center">
+          <div id="crosshair" class="crosshair"><i class="ch t"></i><i class="ch b"></i><i class="ch l"></i><i class="ch r"></i><b class="ch-dot"></b></div>
+          <div id="hitmarker" class="hitmarker"><i></i><i></i><i></i><i></i></div>
+          <div id="interact" class="interact"></div>
+        </div>
+
+        <div id="hud-toast" class="hud-toast"></div>
+
+        <div class="hud-bottomleft">
+          <div class="op-tag"><span class="op-dot" id="hud-op-dot"></span><span id="hud-op">VOSS // ASSAULT</span><span class="op-sprint" id="hud-sprint">SPRINT</span></div>
+          <div class="vital-row">
+            <span class="vlabel">VITALS</span>
+            <div class="vbar"><div id="hp-fill" class="vfill hp"></div></div>
+            <span id="hp-num" class="vnum">120</span>
+          </div>
+          <div class="vital-row">
+            <span class="vlabel">ARMOR</span>
+            <div class="vbar"><div id="armor-fill" class="vfill armor"></div></div>
+            <span id="armor-num" class="vnum">000</span>
+          </div>
+        </div>
+
+        <div class="hud-bottomright">
+          <div class="weapon-meta"><span id="hud-weapon-kind">ASSAULT RIFLE</span><span class="meta-sep">//</span><span id="hud-timer">00:00</span></div>
+          <div class="weapon-name" id="hud-weapon-name">AR-40 VECTOR</div>
+          <div class="ammo-line"><span id="hud-mag">30</span><span class="ammo-sep">/</span><span id="hud-reserve">90</span></div>
+          <div class="reload-bar"><div id="reload-fill"></div></div>
+          <div class="weapon-slots" id="hud-slots"></div>
+        </div>
+      </div>
+
+      <!-- Tactical map held with TAB -->
+      <div id="bigmap-overlay" class="bigmap-overlay">
+        <div class="bigmap-panel">
+          <div class="bigmap-head"><span class="eyebrow">TACTICAL SCAN</span><span id="bigmap-title">EUROPA-1 // DECK 01</span></div>
+          <canvas id="bigmap-canvas" width="760" height="520"></canvas>
+          <div class="bigmap-legend">
+            <span><i class="lg me"></i>OPERATIVE</span>
+            <span><i class="lg host"></i>HOSTILE</span>
+            <span><i class="lg item"></i>SUPPLIES</span>
+            <span><i class="lg exit"></i>EXTRACTION</span>
+            <span><i class="lg door"></i>LOCKED DOOR</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- shown until the mouse is captured -->
+      <div id="capture-hint" class="capture-hint">
+        <div class="ch-icon"><span></span></div>
+        <div class="ch-title" id="capture-title">CLICK TO CAPTURE MOUSE</div>
+        <div class="ch-sub" id="capture-sub">WASD MOVE &nbsp;·&nbsp; SHIFT SPRINT &nbsp;·&nbsp; RMB AIM &nbsp;·&nbsp; LMB FIRE &nbsp;·&nbsp; E USE &nbsp;·&nbsp; ESC PAUSE</div>
+      </div>
+
+      <!-- cinematic bars while dying -->
+      <div id="death-bars" class="death-bars"><i></i><i></i></div>
+    </div>
+  </div>
+
+  <!-- ============================ UI SCREENS ============================ -->
+  <div id="ui-layer">
+
+    <!-- TITLE -->
+    <section class="screen" id="screen-title">
+      <header class="title-top">
+        <div class="brand-mark"><i></i><span>PLANET DEFENSE CORPS</span><em>TACTICAL ARCHIVE // 1994.10</em></div>
+        <div class="title-status"><i class="status-dot"></i><span>EUROPA-1 CORE BREACH</span><strong id="breach-clock">T− 05:42:19</strong></div>
+      </header>
+
+      <div class="title-main">
+        <div class="title-copy">
+          <div class="eyebrow kicker"><span class="tag">CLASSIFIED</span> EYES ONLY // OPERATION COLD ENTRY</div>
+          <h1 class="logo" aria-label="Zero Tolerance">
+            <span class="logo-zero">ZERO</span>
+            <span class="logo-tol">TOLERANCE</span>
+          </h1>
+          <div class="logo-sub"><span>THE EUROPA-1 INCIDENT</span><i></i><span>TACTICAL REMAKE</span></div>
+          <p class="title-lede">The flagship is dark. Something came aboard forty minutes ago. Five specialists. One breached reactor. Zero margin for error.</p>
+
+          <nav class="menu-list" id="title-menu" aria-label="Main menu">
+            <button class="menu-btn primary" id="btn-continue">
+              <span class="mi">01</span><span class="ml"><b id="continue-label">DEPLOY</b><small id="continue-sub">NEW CAMPAIGN</small></span><span class="ma">→</span>
+            </button>
+            <button class="menu-btn" id="btn-missions"><span class="mi">02</span><span class="ml"><b>MISSION SELECT</b><small id="missions-sub">4 CAMPAIGN LEVELS + CUSTOM</small></span><span class="ma">→</span></button>
+            <button class="menu-btn" id="btn-forge"><span class="mi">03</span><span class="ml"><b>LEVEL FORGE</b><small>LOAD A CUSTOM JSON LEVEL</small></span><span class="ma">→</span></button>
+            <button class="menu-btn" id="btn-manual"><span class="mi">04</span><span class="ml"><b>FIELD MANUAL</b><small>CONTROLS · WEAPONS · HOSTILES</small></span><span class="ma">→</span></button>
+            <button class="menu-btn ghost" id="btn-reset"><span class="mi">05</span><span class="ml"><b>RESET CAMPAIGN</b><small>WIPE ROSTER &amp; PROGRESS</small></span><span class="ma">→</span></button>
+          </nav>
+        </div>
+
+        <aside class="title-side">
+          <div class="side-card squad-card">
+            <div class="side-head"><span>SQUAD STATUS</span><span id="title-squad-count">5 / 5 ACTIVE</span></div>
+            <div class="squad-pips" id="title-squad-pips"></div>
+            <div class="side-row"><span>ASSIGNMENT</span><b id="title-assignment">—</b></div>
+            <div class="side-row"><span>BEST SCORE</span><b id="title-best">—</b></div>
+            <div class="side-row" id="title-campaign-row"><span>CAMPAIGN</span><b id="title-campaign-state">NOT STARTED</b></div>
+          </div>
+          <div class="side-note">
+            <span class="note-mark">!</span>
+            <p><b>Each specialist gets one life.</b> If an operative falls, they are marked KIA and you continue with whoever is left. Lose all five and the mission is over.</p>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="title-foot">
+        <div class="control-strip">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE / STRAFE</span>
+          <span><kbd>SHIFT</kbd> SPRINT</span>
+          <span><kbd>MOUSE</kbd> LOOK</span>
+          <span><kbd>LMB</kbd> FIRE</span>
+          <span><kbd>RMB</kbd> AIM</span>
+          <span><kbd>E</kbd> USE</span>
+          <span><kbd>R</kbd> RELOAD</span>
+          <span><kbd>TAB</kbd> MAP</span>
+        </div>
+        <div class="build-tag">RAYCAST ENGINE // v<span id="build-version">1.0.0</span> // MOUSE + KEYBOARD</div>
+      </footer>
+    </section>
+
+    <!-- ROSTER -->
+    <section class="screen" id="screen-roster">
+      <header class="screen-head">
+        <div class="head-left">
+          <button class="btn btn-quiet btn-back" id="roster-back">← BACK</button>
+          <div>
+            <div class="eyebrow" id="roster-eyebrow">STEP 01 / 03 — OPERATIVE SELECTION</div>
+            <h2 class="screen-title">CHOOSE YOUR <em>SPECIALIST</em></h2>
+          </div>
+        </div>
+        <div class="head-right">
+          <div class="meta-box"><span id="roster-mode-tag">CAMPAIGN</span><b id="roster-mission-tag">MISSION 01 // BREACH POINT</b></div>
+        </div>
+      </header>
+      <div class="roster-grid" id="roster-grid"></div>
+      <footer class="screen-foot">
+        <div class="foot-note" id="roster-note">Select an operative. Their loadout and condition carry into the mission.</div>
+        <div class="foot-actions">
+          <button class="btn btn-ghost" id="roster-cancel">CANCEL</button>
+          <button class="btn btn-primary" id="roster-confirm" disabled>CONFIRM OPERATIVE → BRIEFING</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- BRIEFING -->
+    <section class="screen" id="screen-briefing">
+      <header class="screen-head">
+        <div class="head-left">
+          <button class="btn btn-quiet btn-back" id="briefing-back">← CHANGE OPERATIVE</button>
+          <div>
+            <div class="eyebrow" id="briefing-eyebrow">STEP 02 / 03 — MISSION BRIEFING</div>
+            <h2 class="screen-title" id="briefing-title">BREACH POINT</h2>
+          </div>
+        </div>
+        <div class="head-right">
+          <div class="meta-box"><span id="briefing-sector">EUROPA-1 // DECK 01</span><b id="briefing-codename">COLD ENTRY</b></div>
+        </div>
+      </header>
+      <div class="briefing-layout">
+        <div class="briefing-left">
+          <div class="panel briefing-panel">
+            <div class="panel-label">MISSION BRIEF</div>
+            <div class="briefing-text" id="briefing-text"></div>
+            <div class="panel-label obj-label">OBJECTIVES</div>
+            <ul class="objective-list" id="briefing-objectives"></ul>
+          </div>
+          <div class="briefing-meta-row">
+            <div class="stat-tile"><span>THREAT</span><div class="threat-pips" id="briefing-threat"></div></div>
+            <div class="stat-tile"><span>HOSTILES</span><b id="briefing-hostiles">00</b></div>
+            <div class="stat-tile"><span>PAR TIME</span><b id="briefing-par">00:00</b></div>
+            <div class="stat-tile"><span>KEYCARDS</span><b id="briefing-keys">0</b></div>
+          </div>
+        </div>
+        <div class="briefing-right">
+          <div class="panel map-panel">
+            <div class="panel-label"><span>TACTICAL OVERVIEW</span><span class="map-legend-inline">■ HOSTILE SPAWN &nbsp;■ EXTRACT &nbsp;■ START</span></div>
+            <canvas id="brief-map" width="760" height="500"></canvas>
+          </div>
+          <div class="panel loadout-panel">
+            <div class="panel-label">OPERATIVE &amp; LOADOUT</div>
+            <div class="loadout-row">
+              <img id="brief-portrait" alt="" class="loadout-portrait">
+              <div class="loadout-id">
+                <div class="lo-callsign" id="brief-callsign">VOSS</div>
+                <div class="lo-role" id="brief-role">ASSAULT // VITALS 120 // ARMOR 0</div>
+                <div class="lo-passive" id="brief-passive"></div>
+              </div>
+              <div class="loadout-weapons" id="brief-loadout"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="screen-foot">
+        <div class="foot-note" id="briefing-note">Insertion is live. Once you deploy, there is no second chance for this operative.</div>
+        <div class="foot-actions">
+          <button class="btn btn-ghost" id="briefing-cancel">ABORT TO COMMAND</button>
+          <button class="btn btn-primary btn-lg" id="briefing-deploy">BEGIN INSERTION <span>▸</span></button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- MISSION SELECT -->
+    <section class="screen" id="screen-missions">
+      <header class="screen-head">
+        <div class="head-left">
+          <button class="btn btn-quiet btn-back" id="missions-back">← BACK</button>
+          <div>
+            <div class="eyebrow">ARCHIVE // LEVEL REGISTRY</div>
+            <h2 class="screen-title">MISSION <em>SELECT</em></h2>
+          </div>
+        </div>
+        <div class="head-right">
+          <div class="meta-box"><span>SANDBOX MODE</span><b>NO ROSTER PENALTIES</b></div>
+        </div>
+      </header>
+      <div class="missions-intro">Replay any registered level with any living operative. Levels added through the Level Forge appear here immediately — the engine reads them from the same registry as the campaign.</div>
+      <div class="missions-grid" id="missions-grid"></div>
+      <footer class="screen-foot">
+        <div class="foot-note" id="missions-note">Pick a level card to deploy. Campaign progress is not changed in sandbox mode.</div>
+        <div class="foot-actions">
+          <button class="btn btn-ghost" id="missions-forge">OPEN LEVEL FORGE</button>
+          <button class="btn btn-primary" id="missions-deploy" disabled>DEPLOY TO SELECTED LEVEL</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- LEVEL FORGE -->
+    <section class="screen" id="screen-forge">
+      <header class="screen-head">
+        <div class="head-left">
+          <button class="btn btn-quiet btn-back" id="forge-back">← BACK</button>
+          <div>
+            <div class="eyebrow">ARCHITECTURE // DATA-DRIVEN LEVELS</div>
+            <h2 class="screen-title">LEVEL <em>FORGE</em></h2>
+          </div>
+        </div>
+        <div class="head-right">
+          <div class="meta-box"><span>ENGINE UNCHANGED</span><b>DROP IN A JSON LEVEL</b></div>
+        </div>
+      </header>
+      <div class="forge-layout">
+        <div class="forge-left">
+          <div class="panel">
+            <div class="panel-label">1 — LOAD LEVEL DATA</div>
+            <div class="drop-zone" id="forge-drop">
+              <input type="file" id="forge-file" accept=".json,application/json" hidden>
+              <div class="drop-icon">⇩</div>
+              <div class="drop-title">DROP A <b>.JSON</b> LEVEL HERE</div>
+              <div class="drop-sub">or <button class="link-btn" id="forge-browse">browse your files</button> · <button class="link-btn" id="forge-example">paste the example level</button></div>
+            </div>
+            <div class="or-row"><i></i><span>OR PASTE / EDIT JSON</span><i></i></div>
+            <textarea id="forge-json" spellcheck="false" placeholder='{ "schema": 1, "id": "my-level", "name": "My Level", "rows": [ "#####", "#...#", "##X##" ], "start": { "x": 1.5, "y": 1.5, "angle": 0 }, "tiles": { "#": "hull", "X": "exit" }, "enemies": [], "items": [] }'></textarea>
+            <div class="forge-actions">
+              <button class="btn btn-ghost btn-sm" id="forge-clear">CLEAR</button>
+              <button class="btn btn-primary" id="forge-validate">VALIDATE &amp; ADD LEVEL</button>
+            </div>
+          </div>
+          <div class="panel result-panel" id="forge-result">
+            <div class="panel-label">VALIDATION REPORT</div>
+            <div id="forge-result-body" class="result-body"><p class="result-idle">No level loaded yet. Drop in a file or paste JSON, then validate. Valid levels are registered instantly and can be launched below.</p></div>
+          </div>
+        </div>
+        <div class="forge-right">
+          <div class="panel schema-panel">
+            <div class="panel-label">SCHEMA QUICK REFERENCE</div>
+            <table class="schema-table">
+              <tbody>
+                <tr><td><code>schema</code></td><td><code>1</code></td></tr>
+                <tr><td><code>id</code>, <code>name</code></td><td>Unique slug + display title.</td></tr>
+                <tr><td><code>sector</code>, <code>codename</code>, <code>briefing[]</code></td><td>Flavour text shown on briefing screens.</td></tr>
+                <tr><td><code>parTime</code>, <code>threat</code> (1–5), <code>music</code></td><td>Scoring target, difficulty pips, one of <code>europa</code>, <code>cryo</code>, <code>reactor</code>, <code>command</code>.</td></tr>
+                <tr><td><code>environment</code></td><td><code>floor</code>, <code>ceiling</code>, <code>ambient</code>, <code>fogColor[r,g,b]</code>, <code>fogDensity</code>, <code>fogStrength</code>.</td></tr>
+                <tr><td><code>tiles</code></td><td>Map character → preset name or object. Presets: <code>hull, hull_light, hull_dark, hazard_wall, emblem, lab, cryo, reactor, tech, hive, plain, door, door_red, door_blue, door_gold, exit, grate, hazard_floor, acid</code>. Objects can set <code>wall, floor, ceiling, door, locked, exit, hazard</code>.</td></tr>
+                <tr><td><code>rows[]</code></td><td>Equal-length strings. One character per tile.</td></tr>
+                <tr><td><code>start</code></td><td><code>{ x, y, angle }</code> in tile units; angle in degrees, 0 = east, 90 = south.</td></tr>
+                <tr><td><code>enemies[]</code></td><td><code>{ kind, x, y, drop? }</code>. Kinds: <code>skitter, trooper, spitter, brute, warden</code>.</td></tr>
+                <tr><td><code>items[]</code></td><td><code>{ kind, x, y, amount? }</code>. Kinds: <code>medkit, armor, key_red, key_blue, key_gold, ammo_rifle, ammo_shells, ammo_rail, ammo_cells, weapon_rifle, weapon_shotgun, weapon_rail, weapon_plasma</code>.</td></tr>
+              </tbody>
+            </table>
+            <p class="schema-note">The validator checks row widths, unknown tiles/textures, entity placement, key/door consistency, reachability of the exit and every entity, and whether a key sits behind its own lock. Built-in textures live in <code>engine/textures.js</code>; level data never needs to touch engine code.</p>
+          </div>
+          <div class="panel forge-list-panel">
+            <div class="panel-label">REGISTERED LEVELS <span id="forge-count">0</span></div>
+            <div id="forge-levels" class="forge-levels"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE -->
+    <section class="screen overlay-screen" id="screen-pause">
+      <div class="pause-panel">
+        <div class="pause-left">
+          <div class="eyebrow">SIMULATION PAUSED // POINTER RELEASED</div>
+          <h2 class="pause-title">HOLD <em>POSITION</em></h2>
+          <div class="pause-mission" id="pause-mission">MISSION 01 // BREACH POINT</div>
+          <div class="pause-op" id="pause-op">VOSS // ASSAULT</div>
+          <div class="pause-menu">
+            <button class="btn btn-primary btn-lg" id="pause-resume">RESUME OPERATION <span>▸</span></button>
+            <button class="btn btn-ghost" id="pause-restart">RESTART MISSION</button>
+            <button class="btn btn-ghost" id="pause-abort">ABORT TO COMMAND</button>
+          </div>
+          <div class="pause-controls">
+            <div><kbd>W</kbd><kbd>S</kbd> WALK</div><div><kbd>A</kbd><kbd>D</kbd> STRAFE</div>
+            <div><kbd>SHIFT</kbd> SPRINT</div><div><kbd>MOUSE</kbd> LOOK / AIM</div>
+            <div><kbd>LMB</kbd> FIRE</div><div><kbd>RMB</kbd> STEADY AIM / SCOPE</div>
+            <div><kbd>E</kbd> USE DOOR</div><div><kbd>R</kbd> RELOAD</div>
+            <div><kbd>1</kbd>–<kbd>5</kbd> / WHEEL WEAPON</div><div><kbd>TAB</kbd> TACTICAL MAP</div>
+          </div>
+        </div>
+        <div class="pause-right">
+          <div class="panel-label">FIELD SETTINGS</div>
+          <label class="field-label" for="set-sensitivity"><span>MOUSE SENSITIVITY</span><b id="set-sensitivity-val">1.00</b></label>
+          <input type="range" id="set-sensitivity" min="0.4" max="2.6" step="0.05" value="1">
+          <label class="field-label" for="set-volume"><span>MASTER VOLUME</span><b id="set-volume-val">70%</b></label>
+          <input type="range" id="set-volume" min="0" max="1" step="0.05" value="0.7">
+          <div class="field-label"><span>RENDER RESOLUTION</span><b id="set-quality-val">640p</b></div>
+          <div class="segmented" id="set-quality">
+            <button data-q="low">LOW <small>480p</small></button>
+            <button data-q="medium">MED <small>640p</small></button>
+            <button data-q="high">HIGH <small>800p</small></button>
+          </div>
+          <div class="pause-tip"><b>TIP //</b> Sprinting lowers your weapon and blocks fire, but makes you a much harder target. Right-click steadies your aim; with the Railspike it raises a scope.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEBRIEF -->
+    <section class="screen overlay-screen" id="screen-debrief">
+      <div class="result-panel-wrap">
+        <div class="result-head">
+          <div>
+            <div class="eyebrow" id="debrief-eyebrow">MISSION 01 // AFTER-ACTION REPORT</div>
+            <h2 class="result-title">MISSION <em>COMPLETE</em></h2>
+            <div class="result-sub" id="debrief-sub">EUROPA-1 // DECK 01 — BREACH POINT</div>
+          </div>
+          <div class="grade-badge" id="debrief-grade"><span>GRADE</span><b>S</b></div>
+        </div>
+        <div class="result-grid">
+          <div class="res-stat"><span>TIME</span><b id="debrief-time">00:00</b><small id="debrief-par">PAR 03:30</small></div>
+          <div class="res-stat"><span>HOSTILES</span><b id="debrief-kills">12 / 12</b><small>NEUTRALISED</small></div>
+          <div class="res-stat"><span>ACCURACY</span><b id="debrief-acc">62%</b><small id="debrief-shots">24 / 39 SHOTS</small></div>
+          <div class="res-stat"><span>DAMAGE TAKEN</span><b id="debrief-dmg">84</b><small id="debrief-vitals">VITALS 88%</small></div>
+          <div class="res-stat accent"><span>TOTAL SCORE</span><b id="debrief-score">3820</b><small id="debrief-breakdown">CLEAR + KILLS + TIME + ACC − DAMAGE</small></div>
+        </div>
+        <div class="debrief-body">
+          <div class="panel debrief-note-panel">
+            <div class="panel-label">COMMAND CHANNEL</div>
+            <p id="debrief-note">Good work. Europa-1's lower decks are still transmitting. Rest, rearm, and get ready to go back in.</p>
+            <div class="squad-line" id="debrief-squad"></div>
+          </div>
+          <div class="result-actions">
+            <button class="btn btn-primary btn-lg" id="debrief-next">NEXT ASSIGNMENT <span>▸</span></button>
+            <button class="btn btn-ghost" id="debrief-replay">REPLAY MISSION</button>
+            <button class="btn btn-ghost" id="debrief-title">RETURN TO COMMAND</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KIA -->
+    <section class="screen overlay-screen" id="screen-kia">
+      <div class="kia-wrap">
+        <div class="kia-stripe"></div>
+        <div class="eyebrow danger" id="kia-eyebrow">SQUAD TELEMETRY // BIOSIGNS LOST</div>
+        <h2 class="kia-title" id="kia-heading">OPERATIVE <em>DOWN</em></h2>
+        <div class="kia-callout">
+          <div class="kia-portrait" id="kia-portrait-wrap"><img id="kia-portrait" alt=""></div>
+          <div class="kia-copy">
+            <div class="kia-callsign" id="kia-callsign">VOSS</div>
+            <div class="kia-role" id="kia-role">ASSAULT // KILLED IN ACTION</div>
+            <p id="kia-message">The squad has lost a specialist. Their slot on the roster is closed for the rest of this campaign.</p>
+            <div class="kia-stats" id="kia-stats"></div>
+          </div>
+        </div>
+        <div class="kia-squad" id="kia-squad"></div>
+        <div class="result-actions">
+          <button class="btn btn-primary btn-lg" id="kia-next">SELECT NEXT OPERATIVE <span>▸</span></button>
+          <button class="btn btn-ghost" id="kia-retry">RESTART THIS MISSION</button>
+          <button class="btn btn-ghost" id="kia-title">ABORT TO COMMAND</button>
+        </div>
+        <div class="kia-foot" id="kia-foot"></div>
+      </div>
+    </section>
+
+    <!-- VICTORY -->
+    <section class="screen overlay-screen" id="screen-victory">
+      <div class="victory-wrap">
+        <div class="eyebrow">OPERATION ZERO TOLERANCE // AFTER-ACTION REPORT</div>
+        <h2 class="victory-title">EUROPA-1 <em>SECURED</em></h2>
+        <p class="victory-lede" id="victory-lede">The Warden is dead. Its brood burns with the nest. The reactor clock stopped with eleven minutes to spare.</p>
+        <div class="victory-grid">
+          <div class="panel victory-report">
+            <div class="panel-label">FINAL TRANSMISSION // PDC COMMAND</div>
+            <p>Europa-1's flight recorder is secure. The infected crew are at rest, the hull is holding, and the thing that called them here is gone. The Planet Defense Corps owes you a debt it can never publicly repay.</p>
+            <p>Your name will not appear in the record. Your squad's will. <b>Zero Tolerance. Zero survivors left behind enemy lines.</b></p>
+            <div class="victory-squad" id="victory-squad"></div>
+          </div>
+          <div class="victory-stats">
+            <div class="res-stat"><span>TOTAL SCORE</span><b id="victory-score">0</b></div>
+            <div class="res-stat"><span>HOSTILES NEUTRALISED</span><b id="victory-kills">0</b></div>
+            <div class="res-stat"><span>TIME ON TARGET</span><b id="victory-time">00:00</b></div>
+            <div class="res-stat"><span>AVERAGE ACCURACY</span><b id="victory-acc">0%</b></div>
+            <div class="res-stat"><span>OPERATIVES LOST</span><b id="victory-kia">0</b></div>
+          </div>
+        </div>
+        <div class="result-actions centered">
+          <button class="btn btn-primary btn-lg" id="victory-new">START NEW CAMPAIGN</button>
+          <button class="btn btn-ghost" id="victory-title">RETURN TO COMMAND</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- FIELD MANUAL MODAL -->
+  <div class="modal" id="screen-manual" role="dialog" aria-modal="true" aria-labelledby="manual-title">
+    <div class="modal-backdrop" data-close-manual></div>
+    <div class="modal-card">
+      <header class="modal-head">
+        <div>
+          <div class="eyebrow">FIELD MANUAL // ZT-1994 REBUILT</div>
+          <h2 id="manual-title">HOW TO <em>SURVIVE</em></h2>
+        </div>
+        <button class="modal-close" data-close-manual aria-label="Close manual">✕</button>
+      </header>
+      <div class="manual-grid">
+        <div>
+          <h3>CONTROLS</h3>
+          <table class="key-table">
+            <tr><td><kbd>W</kbd> / <kbd>S</kbd></td><td>Walk forward / backward</td></tr>
+            <tr><td><kbd>A</kbd> / <kbd>D</kbd></td><td>Strafe left / right</td></tr>
+            <tr><td><kbd>SHIFT</kbd></td><td>Hold to sprint (lowers weapon, blocks fire)</td></tr>
+            <tr><td>Mouse</td><td>Turn direction and aim; moves the view vertically too</td></tr>
+            <tr><td><kbd>LMB</kbd></td><td>Fire weapon</td></tr>
+            <tr><td><kbd>RMB</kbd> (hold)</td><td>Steady aim / zoom. With Railspike: sniper scope</td></tr>
+            <tr><td><kbd>E</kbd> or <kbd>SPACE</kbd></td><td>Open doors, swipe keycards</td></tr>
+            <tr><td><kbd>R</kbd></td><td>Reload</td></tr>
+            <tr><td><kbd>1</kbd>–<kbd>5</kbd> / Wheel</td><td>Select unlocked weapon</td></tr>
+            <tr><td><kbd>TAB</kbd> (hold)</td><td>Full tactical map</td></tr>
+            <tr><td><kbd>ESC</kbd></td><td>Pause / release mouse</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Mute / unmute audio</td></tr>
+          </table>
+          <p class="manual-note">The game captures your mouse for 360° aiming. If the browser blocks pointer capture, it automatically switches to free-cursor aim: move the mouse across the game view and click to fire.</p>
+        </div>
+        <div>
+          <h3>RULES OF ENGAGEMENT</h3>
+          <ul class="manual-list">
+            <li><b>Clear the deck.</b> The extraction lift only powers up when every hostile in the level is dead. Step onto the glowing green pad to leave.</li>
+            <li><b>Keycards open colour-coded doors.</b> Look at a locked door to see what it needs, find the matching card, then press <kbd>E</kbd> facing the door. Cards are reusable.</li>
+            <li><b>One life per specialist.</b> A fallen operative is marked KIA permanently. Finish the campaign with whoever remains.</li>
+            <li><b>Armor absorbs 55%</b> of incoming damage until it runs out. Medkits restore vitals; you cannot pick either up when full.</li>
+            <li><b>Hazard floors bite.</b> Green acid pools and yellow-striped hazard plates drain health directly, ignoring armor. Keep moving across bridges.</li>
+          </ul>
+          <h3>ARSENAL</h3>
+          <div class="arsenal-list" id="manual-arsenal"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="global-toast" class="global-toast" role="status"></div>
+</div>
+
+<!-- ============================ ENGINE ============================ -->
+<script src="engine/core.js"></script>
+<script src="engine/textures.js"></script>
+<script src="engine/audio.js"></script>
+<script src="engine/input.js"></script>
+<script src="engine/renderer.js"></script>
+<script src="engine/loadout.js"></script>
+<script src="engine/game.js"></script>
+<!-- ============================ LEVELS ============================ -->
+<script src="levels/level-01-breach.js"></script>
+<script src="levels/level-02-cryo.js"></script>
+<script src="levels/level-03-reactor.js"></script>
+<script src="levels/level-04-nest.js"></script>
+<!-- ============================ SHELL ============================= -->
+<script src="app.js"></script>
+</body>
+</html>
